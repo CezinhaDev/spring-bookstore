@@ -21,9 +21,9 @@ API REST de livraria desenvolvida com Java e Spring Boot para praticar persistê
 Ajuste `src/main/resources/application.properties` com as suas credenciais locais (não versione senhas reais):
 
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/bookstore-jpa
-spring.datasource.username=<seu-usuario>
-spring.datasource.password=<sua-senha>
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/bookstore-jpa}
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD}
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 ```
