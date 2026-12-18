@@ -1,163 +1,67 @@
-# Bookstore App
+# Spring Bookstore
 
-Um aplicativo de gerenciamento de livraria desenvolvido em **Java Spring**, utilizando **Spring Web**, **Spring Data JPA**, **Hibernate** e **Maven**. O sistema permite gerenciar livros, autores, editoras e avaliações de forma estruturada, seguindo boas práticas de persistência de dados.
+API REST de livraria desenvolvida com Java e Spring Boot para praticar persistência com Spring Data JPA/Hibernate e relacionamentos entre entidades (livro, autor, editora e avaliação).
 
----
+## Tecnologias
 
-## Tecnologias Utilizadas
-
-- Java 17+
-- Spring Boot
+- Java 21
+- Spring Boot 3.5.6
 - Spring Web
 - Spring Data JPA / Hibernate
-- Maven
-- H2 Database / MySQL (opcional)
-- Lombok (para reduzir boilerplate)
+- PostgreSQL (driver JDBC)
+- Maven (com Maven Wrapper)
 
----
+## Pré-requisitos
 
-## Estrutura do Projeto
+- JDK 21
+- PostgreSQL em execução, com um banco criado para a aplicação (o `application.properties` atual aponta para `bookstore-jpa` em `localhost:5432`)
 
-O projeto segue a arquitetura padrão do Spring Boot:
+## Configuração
 
-src/main/java
-├── com.example.bookstore
-│ ├── controller
-│ ├── model
-│ ├── repository
-│ └── service
+Ajuste `src/main/resources/application.properties` com as suas credenciais locais (não versione senhas reais):
 
-yaml
-Copiar código
-
----
-
-## Modelagem de Dados
-
-### Entidades Principais
-
-#### Book
-- UUID id  
-- String title  
-- Publisher publisher (relação muitos-para-um)  
-- Set<Author> authors (relação muitos-para-muitos)  
-- Review review (relação um-para-um)  
-
-#### Author
-- UUID id  
-- String name  
-- Set<Book> books (relação muitos-para-muitos)  
-
-#### Publisher
-- UUID id  
-- String name  
-- Set<Book> books (relação um-para-muitos)  
-
-#### Review
-- UUID id  
-- String comment  
-- Book book (relação um-para-um)  
-
----
-
-## Funcionalidades
-
-- Criar, atualizar, listar e deletar livros
-- Criar, atualizar, listar e deletar autores
-- Criar, atualizar, listar e deletar editoras
-- Criar, atualizar, listar e deletar reviews
-- Consultar livros por autor, editora ou título
-
----
-
-## Configuração do Projeto
-
-1. Clone o repositório:
-```bash
-git clone <seu-repositório>
-Navegue até a pasta do projeto:
-
-
-cd bookstore-app
-Configure o application.properties ou application.yml para o banco de dados:
-
-properties
-
-spring.datasource.url=jdbc:h2:mem:testdb
-spring.datasource.driverClassName=org.h2.Driver
-spring.datasource.username=sa
-spring.datasource.password=
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/bookstore-jpa
+spring.datasource.username=<seu-usuario>
+spring.datasource.password=<sua-senha>
 spring.jpa.hibernate.ddl-auto=update
-Rode a aplicação:
+spring.jpa.show-sql=true
+```
 
-mvn spring-boot:run
-Acesse a API via:
+## Como rodar
 
-http://localhost:8080
-Estrutura de Endpoints
-Método	Endpoint	Descrição
-GET	/books	Listar todos os livros
-POST	/books	Criar um novo livro
-GET	/books/{id}	Obter livro por ID
-PUT	/books/{id}	Atualizar livro por ID
-DELETE	/books/{id}	Deletar livro por ID
+```bash
+git clone https://github.com/CezinhaDev/spring-bookstore.git
+cd spring-bookstore
+./mvnw spring-boot:run
+```
 
-Endpoints similares existem para authors, publishers e reviews.
+A API sobe, por padrão, em `http://localhost:8080`.
 
-Exemplos de Request/Response (JSON)
+## Modelagem
 
-json
-Copiar código
-{
-  "title": "Java Spring Essentials",
-  "publisherId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "authorIds": [
-    "1f2e3d4c-5b6a-7c8d-9e0f-1a2b3c4d5e6f"
-  ]
-}
-Resposta
-json
-Copiar código
-{
-  "id": "7b8c9d0e-1f2a-3b4c-5d6e-7f8a9b0c1d2e",
-  "title": "Java Spring Essentials",
-  "publisher": {
-    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "name": "Tech Books"
-  },
-  "authors": [
-    {
-      "id": "1f2e3d4c-5b6a-7c8d-9e0f-1a2b3c4d5e6f",
-      "name": "John Doe"
-    }
-  ]
-}
-Testes com Postman
-Importe os endpoints no Postman.
+- **BookModel** (`TB_BOOK`): `id` (UUID), `title` (único e obrigatório), editora (`@ManyToOne`), autores (`@ManyToMany`, tabela `tb_book_author`) e avaliação (`@OneToOne`).
+- **AuthorModel**, **PublisherModel** e **ReviewModel**: entidades relacionadas ao livro, cada uma com seu repositório Spring Data JPA.
 
-Configure o método HTTP (GET, POST, PUT, DELETE).
+> Observação: só existe controller para livros. Autores e editoras precisam já existir no banco para serem referenciados ao criar um livro; não há endpoints de CRUD para autores, editoras ou avaliações.
 
-Para POST e PUT, use o corpo (body) em JSON.
+## Endpoints
 
-Envie requisições para http://localhost:8080.
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| GET | `/bookstore/books` | Lista todos os livros |
+| POST | `/bookstore/books` | Cria um livro (retorna `201 Created`) |
+| DELETE | `/bookstore/books/{id}` | Remove o livro pelo UUID |
 
-Contribuição
-Faça um fork do projeto.
+Exemplo de criação:
 
-Crie sua branch:
-
-
-git checkout -b feature/nova-funcionalidade
-Faça commit das suas alterações:
-
-
-git commit -m "feat: descrição da mudança"
-Envie para o branch remoto:
-
-
-git push origin feature/nova-funcionalidade
-Abra um Pull Request.
-
-Licença
-Este projeto está sob a licença MIT.
-
+```bash
+curl -X POST http://localhost:8080/bookstore/books \
+  -H "Content-Type: application/json" \
+  -d '{
+        "title": "Java Spring Essentials",
+        "publisherId": "<uuid-da-editora>",
+        "authorIds": ["<uuid-do-autor>"],
+        "reviewComment": "Ótimo livro"
+      }'
+```
